@@ -1,0 +1,72 @@
+{
+  "tokens": 24820,
+  "languages": {
+    "C++": 87.6,
+    "Python": 12.4
+  },
+  "any": 0.0,
+  "overlap": [
+    {
+      "package": "Balrog",
+      "percent": 0.0,
+      "version": "0.5.1",
+      "matched_tokens": 0
+    },
+    {
+      "package": "FragGeneScan",
+      "percent": 0.0,
+      "version": "1.32",
+      "matched_tokens": 0
+    },
+    {
+      "package": "Glimmer",
+      "percent": 0.0,
+      "version": "3.02",
+      "matched_tokens": 0
+    },
+    {
+      "package": "MetaGeneMark-2",
+      "percent": 0.0,
+      "version": "4bc34348",
+      "matched_tokens": 0
+    },
+    {
+      "package": "PHANOTATE",
+      "percent": 0.0,
+      "version": "1.6.7",
+      "matched_tokens": 0
+    },
+    {
+      "package": "Prodigal",
+      "percent": 0.0,
+      "version": "2.6.3",
+      "matched_tokens": 0
+    },
+    {
+      "package": "Pyrodigal",
+      "percent": 0.0,
+      "version": "3.7.1",
+      "matched_tokens": 0
+    },
+    {
+      "package": "Pyrodigal-gv",
+      "percent": 0.0,
+      "version": "0.3.2",
+      "matched_tokens": 0
+    }
+  ],
+  "tool": "StrandLoom",
+  "category": "genecalling",
+  "artifact_sha256": "92b8e6a0379767cd8c39043ab5cfbee61d63ea3d0b698bddaa8f9fc77fd5d55c",
+  "matched_tokens_any": 0,
+  "method": {
+    "k": 40,
+    "min_distinct": 8,
+    "noise_floor_median": 0.0,
+    "noise_floor_p95": 0.74,
+    "summary": "Share of a tool's source tokens, with names, numbers and strings normalized, inside a run of 40 tokens that also occurs in the source of an established tool of the same category, ignoring runs with fewer than 8 distinct symbols (tables, repetitive blocks).",
+    "tokenizer": "pygments 2.21.0"
+  },
+  "source_manifest_sha256": "d59e2d5bdbf8dc8a26b038b03551e55bc6c275fd2b3c5105ce39ea0070bb771b",
+  "unavailable": {}
+}

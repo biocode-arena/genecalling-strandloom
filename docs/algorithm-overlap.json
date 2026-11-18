@@ -1,0 +1,566 @@
+{
+  "schema_version": "candidate-design-summary/1",
+  "artifact_sha256": "92b8e6a0379767cd8c39043ab5cfbee61d63ea3d0b698bddaa8f9fc77fd5d55c",
+  "tool": "StrandLoom",
+  "category": "genecalling",
+  "ontology": {
+    "file": "ontology_v1.yaml",
+    "version": 1,
+    "sha256": "2992184645c8cf359c8040b0a889773c98df2a8acbbdfbacdf634d741b64e5db",
+    "status": "draft"
+  },
+  "reference": {
+    "id": "genecalling_sota_v1",
+    "file": "reference/genecalling_sota_v1.json",
+    "sha256": "800da4ed905afd7d00ef4fec0da300fe824ae1aa71c093e2e2e9ed1a7bb94ccb",
+    "tools": [
+      "pyrodigal-gv",
+      "metagenemark2",
+      "pyrodigal-meta",
+      "pyrodigal",
+      "fraggenescan",
+      "prodigal",
+      "phanotate",
+      "glimmer3",
+      "balrog"
+    ]
+  },
+  "anchors_checked": 110,
+  "analysis_model": "gpt-6.2-astra",
+  "model_effort": "high",
+  "extraction_sha256": "82c165598243250ac7f77f308616c3c71dd9d7d62f7796ef87fe0c2ff06ea68e",
+  "mapping_sha256": "e785b59905078323a9fea2bae2f0339b1e4cc5d9de8bac11e71c7c46342dd038",
+  "method_similarity": {
+    "pyrodigal-gv": 0.0,
+    "metagenemark2": 0.38983050847457623,
+    "pyrodigal-meta": 0.5432098765432098,
+    "pyrodigal": 0.634955216654563,
+    "fraggenescan": 0.18987341772151894,
+    "prodigal": 0.5909090909090908,
+    "phanotate": 0.35256410256410253,
+    "glimmer3": 0.45662100456620996,
+    "balrog": 0.33724340175953077
+  },
+  "components": [
+    {
+      "slot": "candidate_generation",
+      "concept": "candidate_generation/orf_enumeration/six_frame_orf_scan/unlisted",
+      "mechanism": "The caller scans three frames on each strand and pairs each eligible start with the next in-frame stop when one exists.",
+      "evidence": [
+        {
+          "file": "parallel.hpp",
+          "lines": [
+            33,
+            40
+          ],
+          "snippet": "for (int f = 0; f < 6; ++f) scan(f/3,f%3,all);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            20,
+            32
+          ],
+          "snippet": "en = i+3; open_end = false; end_score = model.terminal[w]+model.stop_norm;"
+        }
+      ]
+    },
+    {
+      "slot": "candidate_generation",
+      "concept": "candidate_generation/sequence_edges/partial_genes_at_sequence_edges/unlisted",
+      "mechanism": "A candidate may begin at a frame boundary without a recognized start or end at the last complete codon without a stop.",
+      "evidence": [
+        {
+          "file": "caller.cpp",
+          "lines": [
+            30,
+            37
+          ],
+          "snippet": "if ((t >= 0 || partial) && len >= (open_end ? 45 : partial ? 90 : 60))"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            40,
+            45
+          ],
+          "snippet": "if (partial) init = std::max(init,5.2+model.step(c,i));"
+        }
+      ]
+    },
+    {
+      "slot": "model_training",
+      "concept": "model_training/self_training_on_input/heuristic_seed_model/unlisted",
+      "mechanism": "A heuristic codon prior combines fixed amino-acid preferences with input composition and GC-matched synonymous usage to score provisional genes for the pilot fit.",
+      "evidence": [
+        {
+          "file": "composition.hpp",
+          "lines": [
+            8,
+            29
+          ],
+          "snippet": "mass[a] = preference[a]*std::sqrt(neutral[a]);"
+        },
+        {
+          "file": "composition.hpp",
+          "lines": [
+            32,
+            45
+          ],
+          "snippet": "prior[c] = mass[group[c]] * factor[n_gc[c]]/weights[group[c]];"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            127,
+            142
+          ],
+          "snippet": "calls[k] = initial_genes(seqs[k],sense,odds,length_weight,budget[j]);"
+        }
+      ]
+    },
+    {
+      "slot": "model_training",
+      "concept": "model_training/self_training_on_input/cluster_then_retrain/unlisted",
+      "mechanism": "When the input supports a split, the caller groups fragments by strand-invariant four-base word composition and fits gene models within each group.",
+      "evidence": [
+        {
+          "file": "cluster.hpp",
+          "lines": [
+            11,
+            24
+          ],
+          "snippet": "ids[i] = rc[i] < i ? ids[rc[i]] : id++;"
+        },
+        {
+          "file": "cluster.hpp",
+          "lines": [
+            99,
+            102
+          ],
+          "snippet": "return std::min(size_a,joined.weight-size_a) >= 165000 &&"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            151,
+            158
+          ],
+          "snippet": "auto coding = it == 0 && sense < 0 ? pilot : fit_coding(seqs,group,calls,sense,whole,it==0);"
+        }
+      ]
+    },
+    {
+      "slot": "model_training",
+      "concept": "model_training/self_training_on_input/iterative_reestimation/unlisted",
+      "mechanism": "The caller refits coding, initiation and neighbour parameters from its calls and decodes again until calls stabilize or the round limit is reached.",
+      "evidence": [
+        {
+          "file": "caller.cpp",
+          "lines": [
+            151,
+            158
+          ],
+          "snippet": "auto coding = it == 0 && sense < 0 ? pilot : fit_coding(seqs,group,calls,sense,whole,it==0);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            159,
+            178
+          ],
+          "snippet": "if (it < 2 && changed.load(std::memory_order_relaxed)) continue;"
+        }
+      ]
+    },
+    {
+      "slot": "model_training",
+      "concept": "model_training/model_choice/best_score_selection/unlisted",
+      "mechanism": "The caller rescores eligible fragments across fitted groups using four-base word likelihood, coding signature and group priors, then decodes switched fragments with the winning model.",
+      "evidence": [
+        {
+          "file": "caller.cpp",
+          "lines": [
+            81,
+            95
+          ],
+          "snippet": "for (int w = 0; w < 64; ++w) score += .85*hist[w]*m.coding.signature[w];"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            95,
+            102
+          ],
+          "snippet": "s.standard_blocks.clear(); s.inferred_sense = m.sense;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            98,
+            103
+          ],
+          "snippet": "calls[k] = predict(s,m.sense,m.coding,m.starts,m.layout,calls[k],bg,1);"
+        }
+      ]
+    },
+    {
+      "slot": "coding_model",
+      "concept": "coding_model/word_statistics/in_frame_word_log_odds/codon_frequency",
+      "mechanism": "The seed score accumulates log ratios of heuristic coding codon frequencies to whole-group codon frequencies along each candidate.",
+      "evidence": [
+        {
+          "file": "chain.hpp",
+          "lines": [
+            47,
+            57
+          ],
+          "snippet": "double v = len*length_weight + bias - 8 + (k==0 ? 1.4 : 0);"
+        },
+        {
+          "file": "composition.hpp",
+          "lines": [
+            32,
+            45
+          ],
+          "snippet": "prior[c] = mass[group[c]] * factor[n_gc[c]]/weights[group[c]];"
+        }
+      ]
+    },
+    {
+      "slot": "coding_model",
+      "concept": "coding_model/markov_chain_models/interpolated_markov_model/order_mixture",
+      "mechanism": "The fitted model recursively mixes phase-specific base probabilities across contiguous context lengths and combines the three emitted bases into a conditional codon likelihood ratio.",
+      "evidence": [
+        {
+          "file": "coding.hpp",
+          "lines": [
+            36,
+            50
+          ],
+          "snippet": "prob[i+b] = (hist[i+b]+weight*p)/(n+weight);"
+        },
+        {
+          "file": "coding.hpp",
+          "lines": [
+            29,
+            50
+          ],
+          "snippet": "pair[i] *= prob[i>>shift];"
+        },
+        {
+          "file": "coding.hpp",
+          "lines": [
+            173,
+            191
+          ],
+          "snippet": "result.emission[w] = std::log(coding.pair[w]/bg);"
+        }
+      ]
+    },
+    {
+      "slot": "coding_model",
+      "concept": "coding_model/orf_length_statistics/orf_length_distribution/unlisted",
+      "mechanism": "Length contributes directly to the seed and fitted scores, with extra penalties for short complete internal ORFs.",
+      "evidence": [
+        {
+          "file": "caller.cpp",
+          "lines": [
+            133,
+            138
+          ],
+          "snippet": "double length_weight = .045*std::clamp(std::sqrt(stop_mass/.045),.52,1.);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            34,
+            39
+          ],
+          "snippet": "double sc = std::max(native,broad_tail-weak_cost) + .014*len/3 - opening + end_score;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            35,
+            38
+          ],
+          "snippet": "if (!partial && !open_end) sc -= std::max(0,190-len)*short_cost+.09*std::max(0,84-len);"
+        }
+      ]
+    },
+    {
+      "slot": "translation_initiation",
+      "concept": "translation_initiation/start_codon_model/start_codon_type_weights/unlisted",
+      "mechanism": "The initiation score uses fitted weights for the candidate start codon type, with an additional penalty for rare types.",
+      "evidence": [
+        {
+          "file": "starts.hpp",
+          "lines": [
+            190,
+            199
+          ],
+          "snippet": "model.type[t] = std::log(p * bg_sum / whole.single[start_codons[t]]);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            41,
+            43
+          ],
+          "snippet": "+1.65*starts.signal(c,i,state)-(t>=3 ? 1.2 : 0);"
+        }
+      ]
+    },
+    {
+      "slot": "translation_initiation",
+      "concept": "translation_initiation/upstream_motif_models/learned_motif_matrix_with_spacer/unlisted",
+      "mechanism": "The caller fits a six-base binding motif, its occupancy and its spacer distribution from selected starts and integrates motif likelihood over spacers.",
+      "evidence": [
+        {
+          "file": "starts.hpp",
+          "lines": [
+            129,
+            150
+          ],
+          "snippet": "double v = m.spacing[j]*m.motif[site[j]]/norm;"
+        },
+        {
+          "file": "starts.hpp",
+          "lines": [
+            76,
+            81
+          ],
+          "snippet": "sum = 1-binding[state]+binding[state]*sum;"
+        }
+      ]
+    },
+    {
+      "slot": "translation_initiation",
+      "concept": "translation_initiation/upstream_motif_models/upstream_region_weight_matrix/unlisted",
+      "mechanism": "The caller sums position-specific triplet log odds at fixed offsets on both sides of a candidate start.",
+      "evidence": [
+        {
+          "file": "starts.hpp",
+          "lines": [
+            5,
+            7
+          ],
+          "snippet": "constexpr int offsets[] = {-39,-36,-33,-30,-27,-24,-21,-18,-15,-12,-9,-6,-3,3,6,9,12};"
+        },
+        {
+          "file": "starts.hpp",
+          "lines": [
+            82,
+            93
+          ],
+          "snippet": "return std::log(sum) + std::clamp(pos,-6.f,6.f) + .66f*learned;"
+        }
+      ]
+    },
+    {
+      "slot": "translation_initiation",
+      "concept": "translation_initiation/upstream_motif_models/motif_bins_with_spacer/kmer_motif_bins",
+      "mechanism": "The caller learns four-base word sets in spacing bins and includes their hit or miss scores when they discriminate selected starts from alternatives on held-out examples.",
+      "evidence": [
+        {
+          "file": "starts.hpp",
+          "lines": [
+            235,
+            243
+          ],
+          "snippet": "if (model.binding[0] < .50) model.proximal = fit_words(pos.examples[0],neg.examples[0],3);"
+        },
+        {
+          "file": "motifs.hpp",
+          "lines": [
+            69,
+            75
+          ],
+          "snippet": "if (p-q < std::max(.055,3.8*se) || p < 1.55*q) return result;"
+        },
+        {
+          "file": "starts.hpp",
+          "lines": [
+            91,
+            93
+          ],
+          "snippet": "if (state == 2 && distal.hit) learned += distal.score(c,i);"
+        }
+      ]
+    },
+    {
+      "slot": "gene_selection",
+      "concept": "gene_selection/global_optimisation/orf_chain_dynamic_programming/orf_dag_longest_path",
+      "mechanism": "The caller orders scored ORF intervals by right endpoint, finds the highest-scoring compatible predecessor for each and traces back the best chain.",
+      "evidence": [
+        {
+          "file": "chain.hpp",
+          "lines": [
+            5,
+            16
+          ],
+          "snippet": "if (a.r != b.r) return a.r < b.r;"
+        },
+        {
+          "file": "chain.hpp",
+          "lines": [
+            24,
+            35
+          ],
+          "snippet": "if (dp[j]+link > high) { high = dp[j]+link; pred = j; }"
+        },
+        {
+          "file": "chain.hpp",
+          "lines": [
+            16,
+            31
+          ],
+          "snippet": "dp[i] = high + g.score;"
+        }
+      ]
+    },
+    {
+      "slot": "gene_selection",
+      "concept": "gene_selection/neighbour_terms/adjacent_gene_spacing_terms/unlisted",
+      "mechanism": "The chain score includes a fitted link term that depends on the orientation of consecutive genes and their gap or overlap.",
+      "evidence": [
+        {
+          "file": "layout.hpp",
+          "lines": [
+            39,
+            52
+          ],
+          "snippet": "link += std::clamp(std::log((hist[t][i]+pseudo)/(local+1.8)),-1.,2.);"
+        },
+        {
+          "file": "layout.hpp",
+          "lines": [
+            39,
+            50
+          ],
+          "snippet": "double pseudo = t == 0 && (d == -1 || d == -4) ? 2.8 : 1.8;"
+        }
+      ]
+    },
+    {
+      "slot": "gene_selection",
+      "concept": "gene_selection/local_selection/greedy_overlap_resolution/maximum_overlap_greedy",
+      "mechanism": "On qualifying compact fragments, the caller takes the best positive additional ORF per unused stop and accepts additions in descending score order subject to a fixed overlap limit between additions.",
+      "evidence": [
+        {
+          "file": "caller.cpp",
+          "lines": [
+            171,
+            181
+          ],
+          "snippet": "add_overlaps(seqs[k],calls[k],sense,coding,starts,layout,dual);"
+        },
+        {
+          "file": "overlap.hpp",
+          "lines": [
+            108,
+            112
+          ],
+          "snippet": "if (end > 0 && !used[o][end] && t >= 0 && t < 3 && end-i >= 84)"
+        },
+        {
+          "file": "overlap.hpp",
+          "lines": [
+            140,
+            148
+          ],
+          "snippet": "return std::min(g.r,h.r)-std::max(g.l,h.l) > 30;"
+        }
+      ]
+    },
+    {
+      "slot": "genetic_code_and_errors",
+      "concept": "genetic_code_and_errors/translation_table_choice/block_wise_recoding_detection/unlisted",
+      "mechanism": "The caller tests TAG and TGA for coding continuation and split-gene evidence, then uses a two-state segmentation to set standard or reassigned stop behaviour by region.",
+      "evidence": [
+        {
+          "file": "genetic_code.hpp",
+          "lines": [
+            97,
+            101
+          ],
+          "snippet": "int choice = ranked_rate(TGA) > ranked_rate(TAG) ? TGA : TAG;"
+        },
+        {
+          "file": "genetic_code.hpp",
+          "lines": [
+            128,
+            142
+          ],
+          "snippet": "if (v[h].ori == g.ori && gap >= 0 && gap <= 300 && gap%3 == 0) ++split[w];"
+        },
+        {
+          "file": "genetic_code.hpp",
+          "lines": [
+            171,
+            189
+          ],
+          "snippet": "next[state] = v[p]-(p!=state ? 7. : 0.)+(state ? evidence(track[i]) : 0.);"
+        },
+        {
+          "file": "dna.hpp",
+          "lines": [
+            53,
+            60
+          ],
+          "snippet": "return standard_blocks[bp/code_window] != 0;"
+        }
+      ]
+    }
+  ],
+  "unmapped": [
+    {
+      "slot": "coding_model",
+      "description": "The fitted score takes the better of native and background-shrunk coding emissions, allowing the native score to use fitted high or low synonymous GC-ending preferences.",
+      "evidence": [
+        "formulas[1].evidence[4]",
+        "rows.coding_model.evidence[3]",
+        "distinctive_components[2].evidence[2]"
+      ],
+      "reason": "no family/method fits"
+    },
+    {
+      "slot": "coding_model",
+      "description": "Local triplet composition and stop mass adjust the fitted coding emissions relative to the group background.",
+      "evidence": [
+        "formulas[2].evidence[0]",
+        "formulas[2].evidence[2]"
+      ],
+      "reason": "no family/method fits"
+    },
+    {
+      "slot": "coding_model",
+      "description": "Observed terminal-codon usage relative to background and a separate open-end score contribute to candidate coding scores.",
+      "evidence": [
+        "rows.coding_model.evidence[5]",
+        "formulas[3].evidence[1]",
+        "formulas[3].evidence[4]"
+      ],
+      "reason": "no family/method fits"
+    },
+    {
+      "slot": "coding_model",
+      "description": "The local prevalence of each strand among prior calls supplies a strand log-odds term for an individual candidate.",
+      "evidence": [
+        "formulas[3].evidence[3]"
+      ],
+      "reason": "no family/method fits"
+    },
+    {
+      "slot": "coding_model",
+      "description": "Inside a primary CDS, overlap recovery scores an alternative frame against a null conditioned on the primary amino-acid classes and relative frame and strand.",
+      "evidence": [
+        "distinctive_components[4].evidence[1]",
+        "distinctive_components[4].evidence[4]"
+      ],
+      "reason": "no family/method fits"
+    }
+  ],
+  "interpretation": "Algorithmic similarity and reference-relative distinctiveness only. Scores depend on the ontology version and the named reference library; they are not percentages, not evidence of code copying or of access to source code, and an unexplained component is not evidence of novelty. draft ontology, not reviewed by a domain expert"
+}

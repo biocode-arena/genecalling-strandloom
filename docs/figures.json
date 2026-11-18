@@ -1,0 +1,21 @@
+{
+  "flow_has_accent_key": true,
+  "flow_stage_count": 7,
+  "flow_stage_titles": [
+    "Read and group contigs",
+    "Seed candidate genes",
+    "Infer stop codon usage",
+    "Fit coding and start models",
+    "Score and chain candidates",
+    "Refine the gene calls",
+    "Write coding regions"
+  ],
+  "tool": "StrandLoom",
+  "category": "genecalling",
+  "ontology_task": "genecalling",
+  "feed_date": "2026-11-18",
+  "ontology_row_count": 35,
+  "tool_method_count": 17,
+  "ontology_outside_count": 5,
+  "ontology_alt": "StrandLoom is not ranked in genecalling (no scored comparison). It uses 17 ontology methods; 5 are outside the reference library (5 published in field)."
+}

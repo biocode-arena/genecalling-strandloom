@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="969" viewBox="0 0 480 969" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How StrandLoom works</title>
+<desc id="figure-description">StrandLoom, genecalling: 7 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="968" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">StrandLoom</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">genecalling · default run in the frozen source</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<rect x="8" y="450" width="464" height="238" fill="#edf2f3" rx="6" data-loop="0"/>
+<path d="M240,204 V228" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,317 V341" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,430 V454 H253.123 V478" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,567 V591" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,680 V712" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,780 V804" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,857 V881" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="contigs"/>
+<rect x="34" y="456" width="213.123" height="16" fill="#edf2f3"/>
+<path d="M27,461 A6,6 0 1,0 28,466 M27,461 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
+<text x="36" y="467.96" font-size="11" fill="#56657a">Up to three passes while calls change</text>
+<g data-stage="group">
+<rect x="16" y="136" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="157.04" font-size="14" fill="#202c3a" font-weight="600">Read and group contigs</text>
+<text x="28" y="177.32" font-size="12" fill="#56657a">Group contigs by sequence composition and estimate background</text>
+<text x="28" y="192.32" font-size="12" fill="#56657a">frequencies within each group.</text>
+</g>
+<g data-stage="seed">
+<rect x="16" y="228" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="247.96" font-size="11" fill="#56657a" font-weight="600">Candidate generation</text>
+<text x="28" y="270.04" font-size="14" fill="#202c3a" font-weight="600">Seed candidate genes</text>
+<text x="28" y="290.32" font-size="12" fill="#56657a">Scan for initial coding regions on both strands and fit a pilot coding</text>
+<text x="28" y="305.32" font-size="12" fill="#56657a">model.</text>
+</g>
+<g data-stage="code">
+<rect x="16" y="341" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="353" width="8" height="8" transform="rotate(45 32 357)" fill="#D55E00"/>
+<text x="40" y="360.96" font-size="11" fill="#56657a" font-weight="600">Genetic code and errors</text>
+<text x="28" y="383.04" font-size="14" fill="#202c3a" font-weight="600">Infer stop codon usage</text>
+<text x="28" y="403.32" font-size="12" fill="#56657a">Infer the genetic code for each group and repeat the initial scan when</text>
+<text x="28" y="418.32" font-size="12" fill="#56657a">the inferred code changes.</text>
+</g>
+<g data-stage="fit">
+<rect x="16" y="478" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="490" width="8" height="8" transform="rotate(45 32 494)" fill="#D55E00"/>
+<text x="40" y="497.96" font-size="11" fill="#56657a" font-weight="600">Coding model · Translation initiation</text>
+<text x="28" y="520.04" font-size="14" fill="#202c3a" font-weight="600">Fit coding and start models</text>
+<text x="28" y="540.32" font-size="12" fill="#56657a">Estimate coding scores, gene spacing and translation start signals</text>
+<text x="28" y="555.32" font-size="12" fill="#56657a">from the current calls.</text>
+</g>
+<g data-stage="chain">
+<rect x="16" y="591" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="603" width="8" height="8" transform="rotate(45 32 607)" fill="#D55E00"/>
+<text x="40" y="610.96" font-size="11" fill="#56657a" font-weight="600">Gene selection</text>
+<text x="28" y="633.04" font-size="14" fill="#202c3a" font-weight="600">Score and chain candidates</text>
+<text x="28" y="653.32" font-size="12" fill="#56657a">Scan reading frames and select compatible genes using their scores</text>
+<text x="28" y="668.32" font-size="12" fill="#56657a">and the inferred layout.</text>
+</g>
+<g data-stage="refine">
+<rect x="16" y="712" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="733.04" font-size="14" fill="#202c3a" font-weight="600">Refine the gene calls</text>
+<text x="28" y="753.32" font-size="12" fill="#56657a">Check compact layouts for overlapping genes and reconsider fragment</text>
+<text x="28" y="768.32" font-size="12" fill="#56657a">assignments across groups.</text>
+</g>
+<g data-stage="write">
+<rect x="16" y="804" width="448" height="53" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="825.04" font-size="14" fill="#202c3a" font-weight="600">Write coding regions</text>
+<text x="28" y="845.32" font-size="12" fill="#56657a">Write the retained CDS coordinates and strand for each contig.</text>
+</g>
+<g data-input="contigs">
+<rect x="16" y="64" width="448" height="48" fill="#edf2f3" rx="6"/>
+<text x="240" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Contigs</text>
+<text x="240" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">DNA FASTA</text>
+</g>
+<g>
+<rect x="16" y="881" width="448" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="240" y="901.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Coding regions</text>
+<text x="240" y="918.96" font-size="11" fill="#56657a" text-anchor="middle">GFF3</text>
+</g>
+<rect x="16" y="947" width="8" height="8" transform="rotate(45 20 951)" fill="#D55E00"/>
+<text x="30" y="954.96" font-size="11" fill="#56657a">step uses a method outside the reference library (figure 2)</text>
+</svg>

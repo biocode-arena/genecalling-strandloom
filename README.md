@@ -55,3 +55,23 @@ The content of the source, score, phase and attributes columns is the choice of 
 ## Status
 
 The README usage check uses development data only.
+
+## Implementation
+
+The published implementation contains 1914 lines of code (C++, Python). The builder used `codex-cli 0.169.0`.
+
+## How it works
+
+![Read and group contigs. Seed candidate genes. Infer stop codon usage. Fit coding and start models. Score and chain candidates. Refine the gene calls. Write coding regions](docs/flow.svg)
+
+The diagram follows the default command in the frozen source. [Source lines for each step](docs/flow.json).
+
+## Design compared with established tools
+
+![Method comparison for StrandLoom](docs/ontology.svg)
+
+The largest method-level similarity is **0.635** with pyrodigal, on a scale from 0 to 1. The matrix groups methods by algorithm step. The draft ontology covers 9 reference tools. [Design card](docs/design_card.md) · [Mapped components and evidence](docs/algorithm-overlap.json).
+
+## Code overlap
+
+**0 of 24,820 normalized source tokens (0.0%)** match at least one of 8 established packages. The matcher counts a token once when it occurs in a shared run of 40 tokens with at least eight distinct normalized symbols. Comments and whitespace are removed before matching. [Per-package measurements](docs/code-overlap.json).
